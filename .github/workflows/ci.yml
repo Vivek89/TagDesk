@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  test-and-build:
+    runs-on: windows-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --all-groups
+      - run: uv run pytest -q
+      - name: PyInstaller (one-folder)
+        run: uv run pyinstaller packages/desktop/installer/tagdesk.spec --noconfirm
+      - name: Installer
+        run: iscc /DAppVersion=0.1.0 packages\desktop\installer\tagdesk.iss
+      # - name: Sign  (needs the company code-signing certificate)
+      #   run: signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f cert.pfx /p ${{ secrets.CERT_PASSWORD }} dist\TagDesk-Setup-*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TagDesk-Setup
+          path: dist/TagDesk-Setup-*.exe
