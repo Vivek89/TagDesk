@@ -1,0 +1,14 @@
+{
+  "name": "tagdesk-lite-tests",
+  "private": true,
+  "description": "Developer-only tests for TagDesk Lite. The app itself needs no npm install.",
+  "scripts": {
+    "test": "playwright test",
+    "fixtures": "node fixtures/make-fixtures.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "pdf-lib": "1.17.1",
+    "zxing-wasm": "3.1.8"
+  }
+}

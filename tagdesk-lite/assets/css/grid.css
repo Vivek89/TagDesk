@@ -1,0 +1,43 @@
+/* The rows grid: Tabulator styled like the design's table, with input-style cells and a status column. */
+#grid.tabulator { border: 0; background: #fff; font-size: 13px; margin: 0; }
+#grid .tabulator-header { border-bottom: 1px solid var(--line-soft); background: var(--head-bg); }
+#grid .tabulator-header .tabulator-col { background: var(--head-bg); border-right: 0; }
+#grid .tabulator-header .tabulator-col .tabulator-col-content { padding: 0 5px; height: 36px; display: flex; align-items: center; }
+#grid .tabulator-col-title { font-weight: 600; color: var(--ink-2); }
+#grid .tabulator-tableholder { background: #fff; }
+#grid .tabulator-row { border-bottom: 1px solid var(--line-soft); min-height: 44px; background: #fff; }
+#grid .tabulator-row.tabulator-selected, #grid .tabulator-row.tabulator-selected:hover, #grid .tabulator-row:hover { background: inherit; }
+#grid .tabulator-row .tabulator-cell { border-right: 0; padding: 0 5px; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; overflow: visible; }
+#grid .tabulator-row.row-sel { background: var(--blue-soft) !important; }
+#grid .tabulator-row.row-hard { background: var(--red-row); }
+#grid .tabulator-row.row-soft { background: var(--amber-row); }
+#grid .tabulator-row.row-unpicked { opacity: 0.6; }
+#grid input[type=checkbox] { width: 20px; height: 20px; margin: 0; cursor: pointer; }
+
+/* cells look like the design's inputs; Tabulator swaps in a real input when clicked */
+.cellbox, #grid .tabulator-cell.tabulator-editing input {
+  display: block; width: 100%; height: 34px; box-sizing: border-box; padding: 0 7px;
+  border: 1px solid var(--line-cell); border-radius: 6px; background: #fff; font: 13px Inter, sans-serif; color: var(--ink);
+  line-height: 32px; /* after the font shorthand, which would reset it */
+  overflow: hidden; text-overflow: ellipsis; cursor: text;
+}
+#grid .tabulator-cell.tabulator-editing { border: 0; padding: 0 5px; }
+#grid .tabulator-cell.tabulator-editing input { outline: 3px solid var(--focus); outline-offset: 1px; }
+.cellbox.mono, #grid .tabulator-cell.mono.tabulator-editing input { font-family: var(--mono); font-weight: 500; }
+.cellbox.hard { border-color: var(--red-line); background: var(--red-bg); }
+.cellbox.soft { border-color: var(--amber-line); background: var(--amber-bg); }
+
+.rowcell { display: flex; align-items: center; gap: 6px; }
+.rowcell .n { min-width: 22px; font-weight: 600; color: var(--ink-2); }
+.pv-btn { width: 32px; height: 32px; padding: 0; border-radius: 6px; border: 1px solid var(--line-cell); background: #fff; color: var(--ink); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pv-btn:hover { border-color: var(--blue); color: var(--blue); }
+
+.st { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; white-space: normal; max-width: 190px; line-height: 1.25; }
+.st svg { flex: none; }
+.st-hard { color: var(--red); }
+.st-good { color: var(--green); }
+.st-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 4px 0; white-space: normal; max-width: 190px; }
+.st-soft { color: var(--amber-ink); }
+.st-note { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.btn-drop { height: 30px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--amber); background: #fff; color: var(--amber-ink); font: 600 12px Inter, sans-serif; cursor: pointer; }
+.badge-edited { margin-left: 6px; padding: 2px 6px; border-radius: 4px; background: #E0E7FF; color: #3730A3; font-size: 11px; font-weight: 600; }

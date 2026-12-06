@@ -1,0 +1,50 @@
+/* Fonts and design tokens (values from the approved Option B design). */
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Regular.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Medium.woff2") format("woff2"); font-weight: 500; font-display: block; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "Inter"; src: url("../fonts/Inter-Bold.woff2") format("woff2"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Tinos"; src: url("../fonts/Tinos-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Tinos"; src: url("../fonts/Tinos-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Tinos"; src: url("../fonts/Tinos-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: block; }
+@font-face { font-family: "Tinos"; src: url("../fonts/Tinos-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: block; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/IBMPlexMono-Medium.woff2") format("woff2"); font-weight: 500; font-display: block; }
+
+:root {
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --muted: #475569;
+  --line: #D5D9E0;
+  --line-input: #94A3B8;
+  --line-cell: #8191A6;
+  --line-soft: #E2E8F0;
+  --bg: #EEF0F3;
+  --head-bg: #F8FAFC;
+  --blue: #1D4ED8;
+  --blue-dark: #1E3A8A;
+  --blue-soft: #EFF4FF;
+  --focus: #93C5FD;
+  --green: #047857;
+  --green-ink: #065F46;
+  --green-bg: #ECFDF5;
+  --green-line: #A7F3D0;
+  --red: #B91C1C;
+  --red-ink: #991B1B;
+  --red-line: #DC2626;
+  --red-soft-line: #FCA5A5;
+  --red-bg: #FEF2F2;
+  --red-row: #FFF7F7;
+  --amber: #B45309;
+  --amber-ink: #92400E;
+  --amber-ink-2: #78350F;
+  --amber-line: #D97706;
+  --amber-bg: #FFFBEB;
+  --amber-row: #FFFDF5;
+  --amber-note-line: #FCD34D;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+
+  --bs-body-font-family: "Inter", system-ui, sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--bg);
+  --bs-link-color: var(--blue);
+  --bs-link-hover-color: var(--blue-dark);
+}
