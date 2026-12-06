@@ -1,0 +1,8 @@
+/* Printing: only the print area, one tag per page at exact size. print.js sets the size per template. */
+@page { size: 30mm 55mm; margin: 0; }
+html, body { margin: 0 !important; padding: 0 !important; height: auto !important; background: #fff !important; display: block !important; }
+body > :not(#print-area) { display: none !important; }
+#print-area { display: block !important; }
+.tag-page { width: 30mm; height: 55mm; overflow: hidden; break-after: page; page-break-after: always; }
+.tag-page:last-child { break-after: auto; page-break-after: auto; }
+.tag-page svg { display: block; width: 100%; height: 100%; }

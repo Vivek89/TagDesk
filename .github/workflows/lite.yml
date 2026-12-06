@@ -1,0 +1,39 @@
+name: tagdesk-lite
+on:
+  push:
+    paths: ["tagdesk-lite/**", ".github/workflows/lite.yml"]
+  pull_request:
+    paths: ["tagdesk-lite/**", ".github/workflows/lite.yml"]
+
+jobs:
+  test-and-package:
+    # Windows, like the packing PCs, so the tests run in both Chrome and Edge.
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: tagdesk-lite/tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tagdesk-lite/tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm test
+        env:
+          EDGE: "1"
+      - name: Package the app folder (no tests)
+        working-directory: tagdesk-lite
+        shell: pwsh
+        run: Compress-Archive -Path index.html, assets -DestinationPath ../tagdesk-lite.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tagdesk-lite
+          path: tagdesk-lite.zip
+      # Hosting on S3 + CloudFront (once chosen in phase 0):
+      # - uses: aws-actions/configure-aws-credentials@v4
+      #   with: { role-to-assume: ${{ secrets.AWS_ROLE }}, aws-region: ap-south-1 }
+      # - run: aws s3 sync tagdesk-lite s3://YOUR-BUCKET --delete --exclude "tests/*" --exclude "tools/*"
+      # - run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CF_DIST }} --paths "/*"

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TagDesk</title>
+
+  <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/vendor/tabulator/tabulator_bootstrap5.min.css">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/grid.css">
+  <link rel="stylesheet" href="assets/css/designer.css">
+  <link rel="stylesheet" href="assets/css/tag.css">
+  <link rel="stylesheet" href="assets/css/print.css" media="print">
+
+  <script defer src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script defer src="assets/vendor/tabulator/tabulator.min.js"></script>
+  <script defer src="assets/vendor/sheetjs/xlsx.full.min.js"></script>
+  <script defer src="assets/vendor/papaparse/papaparse.min.js"></script>
+  <script defer src="assets/vendor/jsbarcode/JsBarcode.all.min.js"></script>
+  <script defer src="assets/vendor/sortablejs/Sortable.min.js"></script>
+  <script defer src="assets/vendor/jspdf/jspdf.umd.min.js"></script>
+  <script defer src="assets/vendor/svg2pdf/svg2pdf.umd.min.js"></script>
+  <script defer src="assets/vendor/idb-keyval/idb-keyval.umd.js"></script>
+  <script defer src="assets/js/fields.js"></script>
+  <script defer src="assets/js/checks.js"></script>
+  <script defer src="assets/js/tag.js"></script>
+  <script defer src="assets/js/import.js"></script>
+  <script defer src="assets/js/print.js"></script>
+  <script defer src="assets/js/storage.js"></script>
+  <script defer src="assets/js/ui-batch.js"></script>
+  <script defer src="assets/js/ui-designer.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"></path><circle cx="7.5" cy="7.5" r="1.5"></circle></svg>
+    <span class="brand">TagDesk</span>
+    <span class="printer-status">
+      <span class="dot" aria-hidden="true"></span>
+      <label for="dpi">Label printer</label>
+      <select id="dpi" class="dark-select" aria-label="Printer resolution">
+        <option value="203">203 dpi</option><option value="300">300 dpi</option><option value="600">600 dpi</option>
+      </select>
+      · <span id="stock-label">30 × 55 mm</span> stock
+    </span>
+    <div class="dropdown">
+      <button class="btn-dark dropdown-toggle" data-bs-toggle="dropdown" type="button" aria-expanded="false">Settings</button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><button class="dropdown-item" id="export-settings" type="button">Export settings</button></li>
+        <li><button class="dropdown-item" id="import-settings" type="button">Import settings…</button></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><button class="dropdown-item" id="download-log" type="button">Print log (CSV)</button></li>
+      </ul>
+      <input type="file" id="settings-input" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Screens">
+    <button type="button" role="tab" id="tab-batch" aria-controls="page-batch" aria-selected="true" data-tab="batch">Batch print</button>
+    <button type="button" role="tab" id="tab-design" aria-controls="page-design" aria-selected="false" data-tab="design">Tag designer</button>
+  </div>
+
+  <!-- Batch print -->
+  <main class="page" id="page-batch" role="tabpanel" aria-labelledby="tab-batch">
+    <div class="top-row">
+      <div class="top-left">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>1 · Choose the data source</h2>
+            <div role="group" aria-label="Source type" class="pills" id="source-pills">
+              <button type="button" class="pill" data-source="excel">Excel / CSV file</button>
+              <button type="button" class="pill" data-source="sheets">Google Sheets link</button>
+            </div>
+            <a href="#" class="push-right small-link" id="blank-template">Download blank Excel template</a>
+          </div>
+          <div id="src-excel">
+            <div class="src-row">
+              <div class="grow"><label for="b-path" class="lbl">Excel or CSV file</label><input id="b-path" class="input mono" readonly placeholder="No file chosen"></div>
+              <button type="button" class="btn-d" id="browse">Browse…</button>
+              <div class="sheet-pick"><label for="b-sheet" class="lbl">Sheet</label><select id="b-sheet" class="input select" disabled><option>Sheet1</option></select></div>
+              <button type="button" class="btn-d primary" id="load-rows">Load rows</button>
+              <input type="file" id="file-input" accept=".xlsx,.xls,.csv" hidden>
+            </div>
+            <p class="tip">Tip: drag an .xlsx or .csv file anywhere onto this window.</p>
+          </div>
+          <div id="src-sheets" hidden>
+            <div class="src-row">
+              <div class="grow"><label for="b-link" class="lbl">Google Sheets link</label><input id="b-link" class="input mono" placeholder="https://docs.google.com/spreadsheets/d/…/edit"></div>
+              <div class="sheet-pick"><label for="b-tab" class="lbl">Tab</label><select id="b-tab" class="input select"><option>Tab in the link</option></select></div>
+              <button type="button" class="btn-d primary" id="load-link">Load rows</button>
+            </div>
+            <p class="tip">Share the sheet as “Anyone with the link · Viewer”. The tab that is open in the link is loaded.</p>
+          </div>
+        </section>
+
+        <section class="panel panel-tight">
+          <div class="panel-head">
+            <h2>2 · Columns</h2><span class="hint">Matched to your sheet’s headers</span>
+            <button type="button" class="btn-d sm outline-blue push-right" id="toggle-cols" aria-expanded="false" aria-controls="col-editor">Edit columns</button>
+          </div>
+          <div class="chips" id="chips"></div>
+        </section>
+      </div>
+
+      <aside class="panel mini-preview" aria-label="Tag preview">
+        <div class="aside-head"><span class="aside-title" id="mini-row">Row –</span><span class="hint-s" id="mini-layout"></span></div>
+        <div class="mini-tag" id="mini-tag"></div>
+        <div class="hint-s">Follows the row you edit</div>
+      </aside>
+    </div>
+
+    <section class="panel editor" id="col-editor" aria-label="Column editor" hidden>
+      <div class="panel-head inset">
+        <h2>Edit columns</h2>
+        <span class="hint">Rename, pick the sheet column, choose what prints on the tag. The table and tag update as you change things.</span>
+        <div class="push-right btn-row">
+          <button type="button" class="btn-d sm" id="reset-cols">Reset to default</button>
+          <button type="button" class="btn-d sm primary" id="done-cols">Done</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="t">
+          <thead><tr><th>Column name</th><th>Label on tag</th><th>Comes from</th><th>Type</th><th>Unit · choices · value</th><th>On tag</th><th>CAPS</th><th>Format</th><th>Text size</th><th>Order</th><th><span class="visually-hidden">Remove</span></th></tr></thead>
+          <tbody id="cols-body"></tbody>
+        </table>
+      </div>
+      <div class="editor-foot">
+        <button type="button" class="btn-add" id="add-col">+ Add column</button>
+        <span class="hint-s">SKU and Qty can be renamed but not removed — the barcode and copy count need them. “Fixed value” prints the same text on every tag without a sheet column.</span>
+      </div>
+    </section>
+
+    <section class="panel rows-panel">
+      <div class="panel-head inset">
+        <h2>3 · Check and edit the rows</h2>
+        <span class="hint">Click any cell to fix it. Red = wrong value, amber = empty (you can print without it). Preview shows a row’s tag full size.</span>
+        <div role="group" aria-label="Quick select" class="push-right btn-row">
+          <button type="button" class="btn-d sm" id="pick-all">Select all</button>
+          <button type="button" class="btn-d sm" id="pick-ready">Select ready</button>
+          <button type="button" class="btn-d sm" id="pick-none">Clear</button>
+        </div>
+        <button type="button" class="btn-d sm" id="undo-all">Undo all edits</button>
+      </div>
+      <div class="grid-wrap">
+        <div id="grid"></div>
+        <div class="grid-empty" id="grid-empty">Load a sheet to see its rows here.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>4 · Details printed on every tag</h2>
+        <span class="hint">Not in the sheet — typed once, used for the whole batch</span>
+        <span class="push-right layout-note">Layout: <strong id="layout-name"></strong></span>
+        <button type="button" class="btn-d sm outline-blue" id="go-design">Edit tag layout</button>
+      </div>
+      <div class="company-grid">
+        <div><label for="fx-mfr" class="lbl">Manufactured &amp; packed by</label><textarea id="fx-mfr" rows="3" class="input area" data-company="mfr" placeholder="M/s. Manufacturer name&#10;Address line&#10;City – PIN, State"></textarea></div>
+        <div><label for="fx-mkt" class="lbl">Marketed by</label><textarea id="fx-mkt" rows="3" class="input area" data-company="mkt" placeholder="Marketer name&#10;Address line&#10;City – PIN, State"></textarea></div>
+        <div><label for="fx-care" class="lbl">Customer complaints contact</label><textarea id="fx-care" rows="3" class="input area" data-company="care" placeholder="Manager – At the above Marketer address&#10;Phone: …&#10;Email: …"></textarea></div>
+        <div><label for="fx-site" class="lbl">Website</label><textarea id="fx-site" rows="1" class="input area" data-company="site" placeholder="www.example.com"></textarea></div>
+      </div>
+    </section>
+
+    <section class="panel action-bar">
+      <div class="summary-block">
+        <div class="summary" id="summary">No rows loaded</div>
+        <div class="blocked" id="blocked" hidden></div>
+      </div>
+      <button type="button" class="btn-d soft" id="drop-all" hidden></button>
+      <div class="push-right btn-row">
+        <button type="button" class="btn-d lg" id="save-xlsx" disabled>Save edits to the Excel file</button>
+        <button type="button" class="btn-d lg" id="export-pdf" disabled>Export PDF</button>
+        <button type="button" class="btn-d lg primary" id="print-btn" disabled>Nothing to print</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tag designer -->
+  <main class="page page-design" id="page-design" role="tabpanel" aria-labelledby="tab-design" hidden>
+    <section class="panel design-controls">
+      <div>
+        <h2 class="h-lg">Design your tag</h2>
+        <p class="hint m0">Start from a layout, then drag sections to reorder them, untick to hide, and set alignment. The preview updates as you go.</p>
+      </div>
+      <div>
+        <div id="d-start" class="lbl-strong">Start from</div>
+        <div role="group" aria-labelledby="d-start" class="presets" id="presets"></div>
+      </div>
+      <div class="design-row">
+        <div>
+          <div id="d-orient" class="lbl-strong">Orientation</div>
+          <div role="group" aria-labelledby="d-orient" class="pills" id="orients"></div>
+        </div>
+        <div class="slider"><label for="d-pad" class="lbl-strong">Padding <span class="lbl-note" id="pad-note"></span></label><input id="d-pad" type="range" min="0" max="20" step="1"></div>
+        <div class="slider"><label for="d-bar" class="lbl-strong">Barcode height <span class="lbl-note" id="bar-note"></span></label><input id="d-bar" type="range" min="4" max="14" step="1"></div>
+      </div>
+      <div>
+        <div class="sec-head"><span id="d-size" class="lbl-strong">Text size</span><span class="hint-s">Auto makes the text as large as fits. Use A− and A+ to choose a size yourself.</span></div>
+        <div role="group" aria-labelledby="d-size" class="sizes" id="col-sizes"></div>
+      </div>
+      <div>
+        <div class="sec-head"><span id="d-sec" class="lbl-strong">Sections, top to bottom</span><span class="hint-s" id="sec-hint"></span></div>
+        <ol aria-labelledby="d-sec" class="sections" id="sections"></ol>
+      </div>
+    </section>
+
+    <aside class="panel design-preview" id="design-preview">
+      <div class="aside-head"><h2>Preview</h2><span class="hint-s" id="design-sub"></span></div>
+      <div id="design-tag"></div>
+      <ul class="issue-list" id="design-issues"></ul>
+      <div class="tpl-row">
+        <div class="grow"><label for="d-name" class="lbl">Template name</label><input id="d-name" class="input md"></div>
+        <button type="button" class="btn-d" id="save-tpl">Save template</button>
+      </div>
+      <button type="button" class="btn-d primary block" id="use-layout">Use this layout for printing</button>
+    </aside>
+  </main>
+
+  <div id="print-area" aria-hidden="true"></div>
+
+  <!-- Row preview -->
+  <div class="modal fade" id="preview-modal" tabindex="-1" aria-labelledby="pv-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered pv-dialog">
+      <div class="modal-content pv">
+        <div id="pv-tag"></div>
+        <div class="pv-side">
+          <div class="pv-head">
+            <h2 id="pv-title">Row · tag preview</h2>
+            <button type="button" class="icon-btn lg push-right" data-bs-dismiss="modal" aria-label="Close preview">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+            </button>
+          </div>
+          <div class="pv-sub" id="pv-sub"></div>
+          <div id="pv-status"></div>
+          <div class="pv-meta">
+            <span>Copies for this row: <strong id="pv-copies"></strong></span>
+            <label class="check"><input type="checkbox" id="pv-include"> Include in print run</label>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-d lg" id="pv-prev">‹ Previous row</button>
+            <button type="button" class="btn-d lg" id="pv-next">Next row ›</button>
+          </div>
+          <button type="button" class="btn-d xl primary" id="pv-print">Print this row</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts"></div>
+</body>
+</html>
