@@ -64,10 +64,13 @@ window.TagDesk = window.TagDesk || {};
     return fields.filter((f) => !isFixed(f) && colIndex(f) >= headers.length);
   }
 
-  /** Raw text of every field for one row of cells: { key: value }. */
+  /** Raw text of every field for one row of cells: { key: value }. A leading "#" on the SKU is dropped ("#1991…" → "1991…"). */
   function values(cells, fields) {
     const out = {};
-    for (const f of fields) out[f.key] = String(isFixed(f) ? f.fixed : cells[colIndex(f)] ?? "").trim();
+    for (const f of fields) {
+      const v = String(isFixed(f) ? f.fixed : cells[colIndex(f)] ?? "").trim();
+      out[f.key] = f.type === "barcode" ? v.replace(/^#\s*/, "") : v;
+    }
     return out;
   }
 

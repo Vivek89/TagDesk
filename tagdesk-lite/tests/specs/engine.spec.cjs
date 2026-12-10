@@ -55,6 +55,18 @@ test("checks: red for wrong values, amber for empty ones, SKU and Qty always nee
   expect(levels).toEqual(CASES.map((c) => c[2]));
 });
 
+test("a leading # on the SKU is dropped, so the row passes and the barcode encodes the bare SKU", async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const fields = TagDesk.fields.DEFAULT_FIELDS();
+    const cells = (sku) => [sku, "Sweat Shirt", "", "", "", "", "", "", "7999", "1"];
+    return ["#199155591041", "# AB-12", "199155591041"].map((sku) => {
+      const v = TagDesk.fields.values(cells(sku), fields);
+      return { sku: v.sku, red: TagDesk.checks.row(v, fields).filter((i) => i.level === TagDesk.checks.RED).length };
+    });
+  });
+  expect(r).toEqual([{ sku: "199155591041", red: 0 }, { sku: "AB-12", red: 0 }, { sku: "199155591041", red: 0 }]);
+});
+
 test("row status: empty fields print only after “Print without them”", async ({ page }) => {
   const s = await page.evaluate(() => {
     const { status } = TagDesk.checks, amber = [{ level: 1 }], red = [{ level: 2 }, { level: 1 }];
